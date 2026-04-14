@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🔪 Cainsnokz 🎭</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;user-select:none;}
+        body{background:#000;min-height:100vh;width:100%;font-family:'Courier New',monospace;overflow-x:hidden;overflow-y:auto;position:relative;}
+        .video-background{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+        .screen{position:absolute;top:0;left:0;width:100%;min-height:100vh;background:transparent;transition:opacity .3s;z-index:10;}
+        .numbers-screen{z-index:10;padding:20px 15px 50px;}
+        .numbers-container{display:flex;flex-direction:column;gap:6px;}
+        .phone-number{color:#f00;font-size:13px;font-family:monospace;padding:10px 12px;border-bottom:.5px solid #300;cursor:pointer;background:rgba(0,0,0,.6);}
+        .phone-number:hover{background:#1a0000;color:#f66;}
+        .phone-number:active{background:red;color:#000;}
+        .access-screen{z-index:20;background:rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;}
+        .green-text{color:#0f0;font-size:18px;font-family:monospace;line-height:1.8;text-shadow:0 0 3px #0f0;}
+        .typing{border-right:2px solid #0f0;animation:blink .7s step-end infinite;display:inline-block;}
+        @keyframes blink{0%,100%{border-color:#0f0}50%{border-color:transparent}}
+        .code-box{background:rgba(10,10,10,.85);border:1px solid #0f0;padding:35px 45px;margin:25px 0;border-radius:10px;}
+        .six-digit-code{color:#0f0;font-size:52px;font-weight:bold;letter-spacing:12px;font-family:monospace;text-shadow:0 0 10px #0f0;}
+        .verify-input{background:#000;border:2px solid red;color:red;padding:15px 20px;font-size:28px;font-family:monospace;text-align:center;width:280px;letter-spacing:8px;margin:20px 0;}
+        .verify-input:focus{outline:none;border-color:#0f0;color:#0f0;}
+        .btn{background:rgba(0,0,0,.7);border:2px solid red;color:red;padding:12px 35px;font-size:16px;font-family:monospace;cursor:pointer;margin-top:15px;}
+        .btn:active{transform:scale(.96);}
+        .btn-green{border-color:#0f0;color:#0f0;}
+        .error-text{color:red;font-size:14px;margin-top:20px;}
+        .follow-container{text-align:center;margin:20px 0;}
+        .social-links{display:flex;flex-direction:column;gap:20px;margin:25px 0;}
+        .social-item{background:rgba(10,10,10,.85);border:1px solid red;padding:15px;border-radius:10px;}
+        .social-link{color:#0f0;text-decoration:none;font-size:12px;word-break:break-all;display:inline-block;margin:10px 0;}
+        .action-btn{background:rgba(0,0,0,.7);border:1px solid red;color:red;padding:10px 25px;font-family:monospace;cursor:pointer;margin:5px;}
+        .action-btn-active{background:#0f0;color:#000;box-shadow:0 0 15px #0f0;}
+        .hidden{display:none;}
+        .error-big{color:red;font-size:18px;margin-top:20px;text-align:center;font-weight:bold;}
+    </style>
+</head>
+<body>
+
+<video id="bgVideo" class="video-background" autoplay loop muted playsinline>
+    <source src="https://litter.catbox.moe/7icqmpfckp60leyt.mp4" type="video/mp4">
+</video>
+
+<audio id="bgMusic" loop>
+    <source src="https://litter.catbox.moe/oviy301273fo1v2i.mp3" type="audio/mpeg">
+</audio>
+
+<div id="numbersScreen" class="screen numbers-screen">
+    <div class="numbers-container" id="numbersList"></div>
+</div>
+
+<div id="accessScreen" class="screen access-screen hidden">
+    <div class="green-text"><span id="accessText" class="typing"></span></div>
+</div>
+
+<div id="codeScreen" class="screen access-screen hidden">
+    <div class="code-box"><div class="six-digit-code" id="sixDigitCode"></div></div>
+    <div class="green-text">📱 KODE VERIFIKASI</div>
+</div>
+
+<div id="verifyScreen" class="screen access-screen hidden">
+    <div class="green-text">🔐 MASUKKAN KODE VERIFIKASI:</div>
+    <input type="text" id="verifyCode" class="verify-input" maxlength="6" placeholder="______" autocomplete="off">
+    <button class="btn" id="verifyBtn">VERIFIKASI</button>
+    <div class="social-links">
+        <div class="social-item">
+            <div class="green-text">📱 LIKE VIDEO TIKTOK:</div>
+            <a href="https://vt.tiktok.com/ZSHp37pEt/" id="tiktokVideoLink" class="social-link" target="_blank">🎬 https://vt.tiktok.com/ZSHp37pEt/</a>
+            <button id="likeVideoBtn" class="action-btn">❤️ LIKE VIDEO</button>
+        </div>
+        <div class="social-item">
+            <div class="green-text">👤 FOLLOW PROFILE TIKTOK:</div>
+            <a href="https://www.tiktok.com/@satoru.gojo2923" id="tiktokProfileLink" class="social-link" target="_blank">📱 https://www.tiktok.com/@satoru.gojo2923</a>
+            <button id="followProfileBtn" class="action-btn">👥 FOLLOW PROFILE</button>
+        </div>
+    </div>
+    <div id="errorMsg" class="error-text hidden"></div>
+    <div id="errorBigMsg" class="error-big hidden"></div>
+</div>
+
+<div id="successScreen" class="screen access-screen hidden">
+    <div class="follow-container">
+        <div class="green-text" style="font-size:24px;">✅ VERIFIKASI BERHASIL!</div>
+        <button id="continueBtn" class="btn btn-green">🔄 LANJUTKAN</button>
+    </div>
+</div>
+
+<script>
+    // =============== MUSIK MULAI DARI HALAMAN NOMOR (SAAT NOMOR SUDAH MUNCUL) ===============
+    const bgMusic = document.getElementById('bgMusic');
+    bgMusic.volume = 0.5;
+    bgMusic.loop = true;
+    
+    // Musik mulai setelah halaman nomor siap (semua nomor sudah tampil)
+    window.addEventListener('load', function() {
+        setTimeout(() => {
+            bgMusic.play().catch(e => {
+                // Fallback: play saat user klik pertama di halaman nomor
+                document.body.addEventListener('click', function playOnClick() {
+                    bgMusic.play();
+                    document.body.removeEventListener('click', playOnClick);
+                }, { once: true });
+            });
+        }, 500);
+    });
+    
+    // Blokir pause
+    bgMusic.pause = function() { return; };
+    
+    // Loop musik
+    bgMusic.addEventListener('ended', () => {
+        bgMusic.currentTime = 0;
+        bgMusic.play();
+    });
+    
+    // =============== SISA SCRIPT ===============
+    const TIKTOK_PROFILE_URL = "https://www.tiktok.com/@satoru.gojo2923";
+    const TIKTOK_VIDEO_URL = "https://vt.tiktok.com/ZSHp37pEt/";
+    document.getElementById('tiktokProfileLink').href = TIKTOK_PROFILE_URL;
+    document.getElementById('tiktokVideoLink').href = TIKTOK_VIDEO_URL;
+    
+    const countryCodes = ['+1','+44','+91','+81','+49','+33','+61','+7','+55','+34','+52','+63','+62','+66','+84','+90','+20','+27','+31','+46','+41','+47','+48','+353','+358','+45','+32','+43','+64','+56'];
+    function generateRandomNumber() {
+        const country = countryCodes[Math.floor(Math.random() * countryCodes.length)];
+        let number = '';
+        for (let i = 0; i < 9; i++) number += Math.floor(Math.random() * 10);
+        return `${country} ${number.slice(0,3)} ${number.slice(3,6)} ${number.slice(6,9)}`;
+    }
+    
+    const numbersList = document.getElementById('numbersList');
+    for (let i = 0; i < 600; i++) {
+        const number = generateRandomNumber();
+        const div = document.createElement('div');
+        div.className = 'phone-number';
+        div.textContent = number;
+        div.onclick = (function(num) { return function() { selectNumber(num); }; })(number);
+        numbersList.appendChild(div);
+    }
+    
+    let selectedNumber = '', generatedCode = '', currentStep = 'numbers';
+    let likeCompleted = false, followCompleted = false;
+    
+    function selectNumber(number) {
+        selectedNumber = number;
+        currentStep = 'access';
+        document.getElementById('numbersScreen').classList.add('hidden');
+        document.getElementById('accessScreen').classList.remove('hidden');
+        document.getElementById('codeScreen').classList.add('hidden');
+        document.getElementById('verifyScreen').classList.add('hidden');
+        document.getElementById('successScreen').classList.add('hidden');
+        document.getElementById('accessText').innerHTML = 'memulai mengakses nomor ' + selectedNumber;
+        setTimeout(() => { if (currentStep === 'access') showCodeScreen(); }, 2500);
+    }
+    
+    function showCodeScreen() {
+        currentStep = 'code';
+        generatedCode = '';
+        for (let i = 0; i < 6; i++) generatedCode += Math.floor(Math.random() * 10);
+        document.getElementById('accessScreen').classList.add('hidden');
+        document.getElementById('codeScreen').classList.remove('hidden');
+        document.getElementById('sixDigitCode').textContent = generatedCode;
+        setTimeout(() => { if (currentStep === 'code') showVerifyScreen(); }, 4000);
+    }
+    
+    function showVerifyScreen() {
+        currentStep = 'verify';
+        likeCompleted = false;
+        followCompleted = false;
+        document.getElementById('codeScreen').classList.add('hidden');
+        document.getElementById('verifyScreen').classList.remove('hidden');
+        document.getElementById('verifyCode').value = '';
+        document.getElementById('errorMsg').classList.add('hidden');
+        document.getElementById('errorBigMsg').classList.add('hidden');
+        document.getElementById('likeVideoBtn').classList.remove('action-btn-active');
+        document.getElementById('followProfileBtn').classList.remove('action-btn-active');
+        document.getElementById('likeVideoBtn').textContent = '❤️ LIKE VIDEO';
+        document.getElementById('followProfileBtn').textContent = '👥 FOLLOW PROFILE';
+    }
+    
+    document.getElementById('likeVideoBtn').onclick = () => {
+        if (!likeCompleted) {
+            likeCompleted = true;
+            document.getElementById('likeVideoBtn').classList.add('action-btn-active');
+            document.getElementById('likeVideoBtn').textContent = '✅ SUDAH LIKE!';
+            window.open(TIKTOK_VIDEO_URL, '_blank');
+        }
+    };
+    
+    document.getElementById('followProfileBtn').onclick = () => {
+        if (!followCompleted) {
+            followCompleted = true;
+            document.getElementById('followProfileBtn').classList.add('action-btn-active');
+            document.getElementById('followProfileBtn').textContent = '✅ SUDAH FOLLOW!';
+            window.open(TIKTOK_PROFILE_URL, '_blank');
+        }
+    };
+    
+    document.getElementById('verifyBtn').onclick = () => {
+        const userCode = document.getElementById('verifyCode').value;
+        const errorMsg = document.getElementById('errorMsg');
+        const errorBigMsg = document.getElementById('errorBigMsg');
+        
+        if (!likeCompleted || !followCompleted) {
+            errorMsg.innerHTML = '❌ ANDA HARUS LIKE VIDEO DAN FOLLOW PROFILE! ❌';
+            errorMsg.classList.remove('hidden');
+            errorBigMsg.classList.add('hidden');
+            return;
+        }
+        
+        errorMsg.classList.add('hidden');
+        errorBigMsg.innerHTML = '❌ ERROR! KODE VERIFIKASI SALAH! SILAKAN PILIH NOMOR LAIN! ❌';
+        errorBigMsg.classList.remove('hidden');
+        
+        const verifyBtn = document.getElementById('verifyBtn');
+        verifyBtn.disabled = true;
+        verifyBtn.style.opacity = '0.5';
+        
+        setTimeout(() => {
+            currentStep = 'numbers';
+            document.getElementById('verifyScreen').classList.add('hidden');
+            document.getElementById('numbersScreen').classList.remove('hidden');
+            selectedNumber = '';
+            generatedCode = '';
+            likeCompleted = false;
+            followCompleted = false;
+            errorBigMsg.classList.add('hidden');
+            verifyBtn.disabled = false;
+            verifyBtn.style.opacity = '1';
+        }, 3000);
+    };
+    
+    let autoScrollInterval, isAutoScrolling = true;
+    function startAutoScroll() {
+        if (autoScrollInterval) clearInterval(autoScrollInterval);
+        autoScrollInterval = setInterval(() => {
+            const ns = document.getElementById('numbersScreen');
+            if (!ns.classList.contains('hidden') && isAutoScrolling) {
+                const max = document.body.scrollHeight - window.innerHeight;
+                let newScroll = window.scrollY + 2;
+                if (newScroll >= max) newScroll = 0;
+                window.scrollTo({ top: newScroll, behavior: 'smooth' });
+            }
+        }, 30);
+    }
+    startAutoScroll();
+    window.addEventListener('scroll', () => {
+        if (!document.getElementById('numbersScreen').classList.contains('hidden')) {
+            isAutoScrolling = false;
+            setTimeout(() => { if (!document.getElementById('numbersScreen').classList.contains('hidden')) isAutoScrolling = true; }, 5000);
+        }
+    });
+</script>
+</body>
+</html>
